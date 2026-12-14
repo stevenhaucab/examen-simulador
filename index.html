@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CCDV-F certification exam simulator styled after the Pearson VUE testing experience.">
+  <title>CCDV-F Certification Exam | Pearson VUE Style Simulator</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand" aria-label="Pearson VUE testing system">
+        <div class="brand-mark" aria-hidden="true">OSS</div>
+        <div class="brand-text">
+          <span class="brand-name">Oscar Simulador</span>
+          <span class="brand-sub">Certification Testing</span>
+        </div>
+      </div>
+
+      <div class="topbar-exam">
+        <span class="topbar-exam-code">CCDV-F</span>
+        <span class="topbar-exam-name">Claude Certified Developer &ndash; Foundations</span>
+      </div>
+
+      <div id="timer" class="timer" role="timer" aria-label="Time remaining">
+        <span class="timer-label">Time Remaining</span>
+        <span id="timer-value" class="timer-value">120:00</span>
+      </div>
+    </header>
+
+    <div id="sessionbar" class="sessionbar hidden">
+      <div class="session-left">
+        <span class="candidate">Candidate: <strong>Alex Morgan</strong></span>
+        <span class="session-divider" aria-hidden="true"></span>
+        <span id="exam-progress-label">Question 1 of 70</span>
+      </div>
+      <div id="answered-summary" class="session-right">0 of 70 answered &middot; 0 flagged</div>
+    </div>
+
+    <main id="main">
+      <!-- LOADING -->
+      <section id="loading-screen" class="screen">
+        <div class="state-wrap">
+          <div class="spinner" aria-hidden="true"></div>
+          <p class="eyebrow">Secure exam delivery</p>
+          <h1>Preparing your test</h1>
+          <p class="state-copy">Reading the local question bank&hellip;</p>
+        </div>
+      </section>
+
+      <!-- ERROR / FILE FALLBACK -->
+      <section id="error-screen" class="screen hidden">
+        <div class="state-wrap error-wrap">
+          <p class="eyebrow">Content unavailable</p>
+          <h1>We could not load <span class="mono">questions.json</span></h1>
+          <p id="load-error-message" class="state-copy">The question bank could not be read.</p>
+
+          <div class="error-grid">
+            <div class="error-option">
+              <h2>Option 1 &mdash; Run a local web server</h2>
+              <p>Browsers block <span class="mono">fetch()</span> for pages opened directly from <span class="mono">file://</span>. From this project folder, run one of these commands:</p>
+              <pre><code>python -m http.server 8000</code></pre>
+              <pre><code>py -m http.server 8000</code></pre>
+              <p>Then open <a href="http://localhost:8000">http://localhost:8000</a> in your browser.</p>
+            </div>
+            <div class="error-option">
+              <h2>Option 2 &mdash; Load the file manually</h2>
+              <p>Select the local <span class="mono">questions.json</span> file. It is read inside your browser and is never uploaded.</p>
+              <label class="file-input-label" for="file-input">
+                <span>Choose questions.json</span>
+                <input id="file-input" type="file" accept=".json,application/json">
+              </label>
+              <p id="file-error" class="field-error" role="alert"></p>
+            </div>
+          </div>
+
+          <div class="error-actions">
+            <button id="retry-load" class="btn btn-primary" type="button">Retry loading</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- WELCOME -->
+      <section id="welcome-screen" class="screen hidden">
+        <div class="welcome-wrap">
+          <div class="welcome-top">
+            <p class="eyebrow">Certification exam</p>
+            <h1>Claude Certified Developer &ndash; Foundations</h1>
+            <div class="welcome-code-row">
+              <span class="code-badge">CCDV-F</span>
+              <span class="welcome-note">Official-style simulation &middot; Pearson VUE interface</span>
+            </div>
+            <p class="lede">This timed simulation follows the CCDV-F exam blueprint. Read each case carefully, select the best response, and manage your time. You can flag questions and return to them before submitting.</p>
+          </div>
+
+          <div class="info-grid" aria-label="Exam overview">
+            <div class="info-card">
+              <span id="welcome-total" class="info-value">70</span>
+              <span class="info-label">Questions</span>
+            </div>
+            <div class="info-card">
+              <span id="welcome-scored" class="info-value">60</span>
+              <span class="info-label">Scored items</span>
+            </div>
+            <div class="info-card">
+              <span class="info-value">120</span>
+              <span class="info-label">Minutes</span>
+            </div>
+            <div class="info-card">
+              <span id="welcome-pass-score" class="info-value">720</span>
+              <span class="info-label">Passing score</span>
+            </div>
+          </div>
+          <p class="info-note">This form includes <strong id="welcome-pilot">10</strong> pilot (unscored) questions. You will not be told which items are pilot questions during the exam.</p>
+
+          <div class="welcome-panel">
+            <h2>Before you begin</h2>
+            <ul class="instruction-list">
+              <li>The <strong>120-minute</strong> timer starts when you choose <strong>Begin Exam</strong> and cannot be paused.</li>
+              <li>Use the <strong>Review</strong> button to view every question, its status, and any flagged items.</li>
+              <li><strong>Preview</strong> shows a read-only view of the current question. <strong>Next</strong> saves your answer and advances.</li>
+              <li>Only scored answers determine your result. Pilot items are excluded from the 100&ndash;1,000 scaled score.</li>
+              <li>When time expires, the exam is submitted automatically.</li>
+            </ul>
+            <div class="welcome-disclaimer">
+              <strong>Scoring:</strong> <span id="welcome-formula">100 + (scored correct &divide; scored total) &times; 900</span>. A final score of <strong id="welcome-threshold">720</strong> or higher is a PASS. <span id="welcome-weight-note"></span>
+            </div>
+          </div>
+
+          <div class="welcome-cta">
+            <button id="begin-exam" class="btn btn-primary btn-large" type="button">Begin Exam</button>
+            <button id="open-scoring-welcome" class="btn btn-secondary" type="button">Scoring Settings</button>
+            <p class="cta-note">Do not close or refresh the page during the exam.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXAM -->
+      <section id="exam-screen" class="screen hidden">
+        <div class="exam-wrap">
+          <div class="question-head">
+            <div class="question-meta">
+              <span id="question-counter" class="question-counter">Question 1 of 70</span>
+              <span class="meta-divider" aria-hidden="true"></span>
+              <span id="question-type" class="question-type">Multiple choice</span>
+            </div>
+            <button id="flag-btn" class="flag-btn" type="button" aria-pressed="false">
+              <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">
+                <path d="M6 3.5v17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+                <path d="M6 4.5h11.5l-2.1 4.2 2.1 4.3H6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"></path>
+              </svg>
+              <span id="flag-label">Flag for Review</span>
+            </button>
+          </div>
+
+          <article class="question-card" aria-live="polite">
+            <div id="case-block" class="case-block">
+              <span class="case-label">Case</span>
+              <p id="case-text" class="case-text"></p>
+            </div>
+            <h1 id="question-text" class="question-text"></h1>
+            <p id="answer-instruction" class="answer-instruction">Select one answer.</p>
+            <div id="options" class="options" role="group" aria-labelledby="question-text"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- REVIEW -->
+      <section id="review-screen" class="screen hidden">
+        <div class="review-wrap">
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Exam navigation</p>
+              <h1>Review</h1>
+              <p class="page-copy">Check the status of every item. Select a question to return to it, or submit the exam when you are ready.</p>
+            </div>
+            <div class="review-stats" aria-label="Review summary">
+              <div class="review-stat">
+                <span id="review-stat-answered" class="review-stat-value">0</span>
+                <span class="review-stat-label">Answered</span>
+              </div>
+              <div class="review-stat">
+                <span id="review-stat-unanswered" class="review-stat-value">0</span>
+                <span class="review-stat-label">Unanswered</span>
+              </div>
+              <div class="review-stat">
+                <span id="review-stat-flagged" class="review-stat-value">0</span>
+                <span class="review-stat-label">Flagged</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-tabs" id="review-filters" role="tablist" aria-label="Filter questions">
+            <button class="filter-tab is-active" type="button" data-filter="all" role="tab" aria-selected="true">All <span id="review-count-all" class="filter-count">70</span></button>
+            <button class="filter-tab" type="button" data-filter="answered" role="tab" aria-selected="false">Answered <span id="review-count-answered" class="filter-count">0</span></button>
+            <button class="filter-tab" type="button" data-filter="unanswered" role="tab" aria-selected="false">Unanswered <span id="review-count-unanswered" class="filter-count">0</span></button>
+            <button class="filter-tab" type="button" data-filter="flagged" role="tab" aria-selected="false">Flagged <span id="review-count-flagged" class="filter-count">0</span></button>
+          </div>
+
+          <div id="review-list" class="review-list"></div>
+
+          <div class="review-actions">
+            <button id="back-to-exam" class="btn btn-secondary" type="button">Return to Exam</button>
+            <button id="end-exam-from-review" class="btn btn-primary" type="button">End Exam</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section id="results-screen" class="screen hidden">
+        <div class="results-wrap">
+          <div class="results-hero">
+            <div class="result-status-block">
+              <p class="eyebrow">Official-style score report</p>
+              <div class="result-status-row">
+                <span id="result-status" class="result-status pass">PASS</span>
+                <span class="result-code">CCDV-F</span>
+              </div>
+              <h1>Claude Certified Developer &ndash; Foundations</h1>
+              <p id="result-headline" class="result-headline">You met the minimum passing score.</p>
+              <p id="result-subline" class="result-subline"></p>
+              <p id="result-attempt" class="result-attempt"></p>
+            </div>
+            <div class="score-block">
+              <span class="score-label">Scaled score</span>
+              <div class="score-line">
+                <span id="result-score" class="score-number">780</span>
+                <span class="score-denom">/ 1000</span>
+              </div>
+              <span id="score-threshold" class="score-threshold">Minimum passing score: 720</span>
+              <div id="score-scale" class="score-scale" aria-hidden="true">
+                <div class="score-scale-track">
+                  <div id="score-scale-fill" class="score-scale-fill"></div>
+                  <span id="score-scale-marker" class="score-scale-marker"></span>
+                </div>
+                <div class="score-scale-labels">
+                  <span>100</span>
+                  <span id="score-scale-pass-label">Pass 720</span>
+                  <span>1,000</span>
+                </div>
+              </div>
+              <p id="score-formula" class="score-formula">100 + (scored correct &divide; scored total) &times; 900</p>
+            </div>
+          </div>
+
+          <div class="result-stats">
+            <div class="result-stat">
+              <span id="result-correct" class="result-stat-value">0 / 0</span>
+              <span class="result-stat-label">Scored correct</span>
+            </div>
+            <div class="result-stat">
+              <span id="result-total-correct" class="result-stat-value">0 / 0</span>
+              <span class="result-stat-label">Total correct (all items, informative)</span>
+            </div>
+            <div class="result-stat">
+              <span id="result-accuracy" class="result-stat-value">0%</span>
+              <span class="result-stat-label">Scored accuracy</span>
+            </div>
+            <div class="result-stat">
+              <span id="result-pilot" class="result-stat-value">0</span>
+              <span class="result-stat-label">Pilot questions (not scored)</span>
+            </div>
+            <div class="result-stat">
+              <span id="result-time" class="result-stat-value">00:00</span>
+              <span class="result-stat-label">Time used</span>
+            </div>
+          </div>
+
+          <p id="result-notice" class="result-notice hidden" role="note"></p>
+
+          <section class="panel domain-panel" aria-labelledby="domain-heading">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Official blueprint</p>
+                <h2 id="domain-heading">Performance by domain</h2>
+                <p class="section-copy">Percentages include scored questions only. Pilot items are excluded from every domain total.</p>
+              </div>
+            </div>
+            <div class="weight-block">
+              <div class="weight-block-head">
+                <span class="eyebrow">Criteria weighting</span>
+                <span id="weight-total" class="weight-total">100%</span>
+              </div>
+              <div id="weight-bar" class="weight-bar" role="img" aria-label="Distribution of the 100 percent across the eight blueprint criteria"></div>
+              <div id="weight-legend" class="weight-legend"></div>
+              <p id="weighted-summary" class="weighted-summary"></p>
+            </div>
+            <div class="table-wrap">
+              <table class="domain-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Domain</th>
+                    <th scope="col" class="num">Weight</th>
+                    <th scope="col" class="num">Scored correct</th>
+                    <th scope="col">Accuracy</th>
+                  </tr>
+                </thead>
+                <tbody id="domain-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel objective-panel" aria-labelledby="objective-heading">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">25 test objectives</p>
+                <h2 id="objective-heading">Performance by test objective</h2>
+                <p class="section-copy">Only objectives with at least one scored item are shown. <strong>Urgent</strong> and <strong>High</strong> objectives are the priority areas from the 2026-12-06 baseline report.</p>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="domain-table objective-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Test objective</th>
+                    <th scope="col">Priority</th>
+                    <th scope="col" class="num">Scored correct</th>
+                    <th scope="col">Accuracy</th>
+                  </tr>
+                </thead>
+                <tbody id="objective-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="panel failed-panel" aria-labelledby="failed-heading">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Missed items</p>
+                <h2 id="failed-heading">Failed questions</h2>
+                <p class="section-copy">Every incorrect or unanswered item is listed with its domain, objective, your answer and the correct answer. Pilot failures did not affect your score.</p>
+              </div>
+              <span id="failed-count" class="failed-count">0</span>
+            </div>
+            <div id="failed-list" class="failed-list"></div>
+          </section>
+
+          <section class="panel detail-panel" aria-labelledby="detail-heading">
+            <div class="section-head detail-head">
+              <div>
+                <p class="eyebrow">Item-by-item</p>
+                <h2 id="detail-heading">Question review</h2>
+                <p class="section-copy">Every item is shown below with the correct answer and rationale. Questions marked <span class="inline-tag pilot">Pilot</span> were not counted toward your score.</p>
+              </div>
+              <div class="detail-tools">
+                <button id="expand-all" class="text-btn" type="button">Expand all</button>
+                <span class="text-divider" aria-hidden="true"></span>
+                <button id="collapse-all" class="text-btn" type="button">Collapse all</button>
+              </div>
+            </div>
+            <div id="detail-filters" class="filter-chips" role="group" aria-label="Filter question review"></div>
+            <div id="detail-list" class="detail-list"></div>
+          </section>
+
+          <div class="results-actions">
+            <button id="print-results" class="btn btn-secondary" type="button">Print Results</button>
+            <button id="open-scoring-results" class="btn btn-secondary" type="button">Scoring Settings</button>
+            <button id="retake-exam" class="btn btn-primary" type="button">Retake Exam</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="exam-footer" class="bottombar hidden">
+      <div class="footer-status">
+        <span id="footer-dot" class="status-dot" aria-hidden="true"></span>
+        <span id="footer-status-text">Not answered</span>
+      </div>
+      <div class="footer-actions">
+        <button id="review-btn" class="btn btn-secondary" type="button">Review</button>
+        <button id="preview-btn" class="btn btn-secondary" type="button">Preview</button>
+        <button id="next-btn" class="btn btn-primary" type="button">Next</button>
+      </div>
+    </footer>
+  </div>
+
+  <div id="modal-root"></div>
+  <script src="app.js"></script>
+</body>
+</html>
